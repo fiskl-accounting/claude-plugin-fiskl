@@ -58,14 +58,12 @@ from the file, exactly as its AI Expenses screen does, so the user does not have
 them and you do not have to resolve them. It needs `bills:write`, a plan with accounting,
 and each page counts against the plan's receipt-scanning allowance.
 
-1. **`create_expense_upload(fileName, contentType, sizeBytes)`** registers the upload and
-   returns two ways to send the file, both into the same upload. Use exactly one:
-   - **`uploadUrl`** where you can run a command yourself (Claude Code): send the file the
-     way the tool result describes. `sizeBytes` must then be the file's exact size, or the
-     upload is refused.
-   - **`browserUploadUrl`** everywhere else — a plain chat, a phone, a sandbox that cannot
-     reach S3. Pass `sizeBytes` 0 and give the user the link to open: it needs no login,
-     works once, and expires after 30 minutes. Do not fetch or open the link yourself.
+1. **`create_expense_upload(fileName, contentType, sizeBytes)`** registers the upload. Its
+   result says where the file goes, in two forms; use exactly one. In Claude Code, with the
+   file on disk, follow `uploadUrl` as the result describes (`sizeBytes` must be the file's
+   exact size). Everywhere else — a plain chat, a phone — give the user `browserUploadUrl`,
+   a Fiskl page where they pick the file themselves; pass `sizeBytes` 0. It works once and
+   expires after 30 minutes. Do not open it yourself.
 2. **`get_expense_upload(id)`** until `status` is `PROCESSED`, `DUPLICATE` or `FAILED`.
    `UPLOADED` means the file has not arrived or has not been read yet; `INGESTING` means it
    is being read. Scanning usually takes under a minute — wait and poll, and record nothing
