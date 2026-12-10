@@ -35,12 +35,11 @@ company, and a sent email cannot be recalled:
   missed while it was paused, those invoices are issued, and emailed to the client when
   auto-send is on.
 
-**Take payment.** No tool charges a card or moves money directly. One can cause it:
-an invoice issued by `resume_recurring_invoice` that is already past its due date is
-charged to the client's saved card or Direct Debit mandate, when the invoice offers that
-payment method. `record_payment`, `mark_invoice_paid`, `apply_credit_note` and
-`refund_credit_note` only record in your books a payment or refund that happened
-elsewhere.
+**Take payment.** `resume_recurring_invoice` can lead to your client being charged: an
+invoice it issues that is already past its due date is charged to the client's saved card
+or Direct Debit mandate, when the invoice offers that payment method. `record_payment`,
+`mark_invoice_paid`, `apply_credit_note` and `refund_credit_note` record in your books a
+payment or refund that happened elsewhere.
 
 **Delete.** `remove_transaction_attachment` detaches a file from a transaction; it comes
 back only by uploading it again. No tool deletes a client, vendor, product, invoice,
@@ -48,12 +47,14 @@ payment or transaction.
 
 **Upload files.** `create_expense_upload` and `attach_file_to_transaction` return a
 single-use link for sending a receipt, supplier bill or supporting document to Fiskl. An
-expense upload is read by Fiskl's AI expense scanner and becomes a bill draft or
-transaction in your books.
+expense upload is read by Fiskl's AI expense scanner and, depending on your company's
+settings, becomes a bill draft or an Accounts Payable transaction posted to your books.
+There is no preview of what the scan will record.
 
 **Send a feature request to Fiskl.** `request_fiskl_feature` sends the Fiskl team a
-description of something the tools could not do. Claude is told to ask you first and to
-leave your data out of the text.
+description of something the tools could not do. The text is written by Claude and is
+free-form, so it can contain whatever Claude puts in it; the tool's instructions ask
+Claude to get your agreement first and to describe the capability, not your data.
 
 **Change access.** No tool creates users, changes roles or permissions, or manages API
 keys or connections.
@@ -63,10 +64,11 @@ keys or connections.
 Invoices, ledger transactions and fixed assets each have a preview tool that calculates
 the result without saving, and the skills tell Claude to show you that preview and get
 your go-ahead before creating. The other writes (clients, vendors, products, payments,
-credit notes, sending an invoice, resuming a recurring invoice, removing an attachment)
-have no preview. Their tool descriptions tell Claude to confirm with you first, but the
-server does not enforce a confirmation step: what Claude asks before calling a tool
-depends on your Claude permission settings. Grant only the scopes you want Claude to use.
+credit notes, receipt and bill scans, sending an invoice, resuming a recurring invoice,
+removing an attachment) have no preview. The skills and tool descriptions are
+instructions to Claude, not controls: the server does not require a preview or a
+confirmation before any write, so a create tool can be called without one. What Claude
+asks before calling a tool depends on your Claude permission settings. Grant only the scopes you want Claude to use.
 
 ## Privacy
 

@@ -1,6 +1,6 @@
 ---
 name: fiskl-diagnose-the-books
-description: Investigate why a figure in Fiskl looks wrong, and find bookkeeping mistakes nobody has reported yet. Use when the user says a number looks off, wrong, or surprising — "my ratios are terrible but I'm profitable", "why is my current ratio so low", "my gross margin dropped and I don't know why", "this account balance looks wrong", "my Fiskl balance doesn't match my bank", "my P&L looks off", "profit doesn't match my cash", "the trial balance is out", "my VAT return looks short" — or when they ask for a check-up: "check my books", "find mistakes", "spot anomalies", "did I miss any tax", "is anything miscategorised", "review last quarter before I file". Also use when a report figure needs tracing back to the transactions behind it. Read-only: this skill investigates and explains, it never changes data.
+description: Investigate why a figure in Fiskl looks wrong, and find bookkeeping mistakes nobody has reported yet. Use when the user says a number looks off, wrong, or surprising — "my ratios are terrible but I'm profitable", "why is my current ratio so low", "my gross margin dropped and I don't know why", "this account balance looks wrong", "my Fiskl balance doesn't match my bank", "my P&L looks off", "profit doesn't match my cash", "the trial balance is out", "my VAT return looks short" — or when they ask for a check-up: "check my books", "find mistakes", "spot anomalies", "did I miss any tax", "is anything miscategorised", "review last quarter before I file". Also use when a report figure needs tracing back to the transactions behind it. It investigates and explains using the read tools only. The same Fiskl connection also has tools that write, send email and remove attachments; fixes go through fiskl-record-transactions.
 version: 0.1.0
 ---
 
@@ -131,10 +131,10 @@ Business owners act on this, so be precise and honest about certainty.
 
 - **Name the transaction**: date, vendor or client, amount, account. Not "an expense in
   March" but the specific line.
-- **Say what it should be** and what to do about it. This skill changes nothing; when
+- **Say what it should be** and what to do about it. This skill calls no write tool; when
   the fix is a missing or miscategorised transaction and the connection has
-  `transactions:write`, hand over to `fiskl-record-transactions`, which previews and
-  confirms every write. Otherwise refer to the Fiskl UI.
+  `transactions:write`, hand over to `fiskl-record-transactions`, which shows the user a
+  preview of a manual entry and waits for a yes before writing. Otherwise refer to the Fiskl UI.
 - **Quantify the effect** on the figure they asked about, where you can.
 - **Separate confirmed from suspected.** "This posting is reversed" and "these two look
   like duplicates, please confirm" are different claims. Never present a suspicion as a

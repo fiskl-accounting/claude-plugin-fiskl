@@ -1,14 +1,15 @@
 ---
 name: fiskl-record-transactions
-description: Record what is missing from the books in Fiskl, and fix what diagnose-the-books found, through preview-then-confirm writes. Use when the user wants an entry recorded — "record this expense", "this card payment isn't in Fiskl", "add the bill from Staples", "log the money that came in from Acme", "move money between accounts", "I paid the supplier from the wrong account, fix it", "record the laptop I bought", "register this asset and depreciate it over three years", "the depreciation is posting but the asset was never registered" — or when they have the receipt or supplier bill itself as a file, "scan this receipt", "here's a photo of the receipt", "I have the bill as a PDF", "send this to AI Expenses" — or after a check-up, "fix what you found", "correct that category", "record the missing transfer". Also use when someone asks what Fiskl needs to record a purchase, bill or asset. Writes only after the user has seen a preview and said yes; never posts a manual journal, never deletes, never guesses an account or a tax rate.
-version: 0.4.0
+description: Record what is missing from the books in Fiskl, and fix what diagnose-the-books found, through preview-then-confirm writes. Use when the user wants an entry recorded — "record this expense", "this card payment isn't in Fiskl", "add the bill from Staples", "log the money that came in from Acme", "move money between accounts", "I paid the supplier from the wrong account, fix it", "record the laptop I bought", "register this asset and depreciate it over three years", "the depreciation is posting but the asset was never registered" — or when they have the receipt or supplier bill itself as a file, "scan this receipt", "here's a photo of the receipt", "I have the bill as a PDF", "send this to AI Expenses" — or after a check-up, "fix what you found", "correct that category", "record the missing transfer". Also use when someone asks what Fiskl needs to record a purchase, bill or asset. For a manual entry it shows the user a preview and waits for a yes before writing. A scanned receipt or bill has no preview: Fiskl reads the file and creates a bill draft or posts an Accounts Payable transaction, depending on the company's settings. It does not post manual journals or guess an account or a tax rate.
+version: 0.4.1
 ---
 
 # Record transactions
 
 The user wants something recorded in Fiskl that is not there, or wants an entry
 corrected. Your job is to get it into the books **once**, on the **right account**, with
-the **right tax rate**, after the user has seen exactly what will be posted.
+the **right tax rate**, after the user has seen exactly what will be posted. A scanned
+document is the exception: Fiskl reads it and records the result itself, with no preview.
 
 This is the write-side companion of `fiskl-diagnose-the-books`. That skill finds the
 problem; this one records the fix. Everything here goes through the same rules Fiskl's
@@ -57,6 +58,10 @@ choice, not the manual procedure below. Fiskl reads the vendor, date, lines, tot
 from the file, exactly as its AI Expenses screen does, so the user does not have to dictate
 them and you do not have to resolve them. It needs `bills:write`, a plan with accounting,
 and each page counts against the plan's receipt-scanning allowance.
+
+**There is no preview for a scan.** Before registering the upload, tell the user that Fiskl
+will read the file and, depending on the company's settings, create a bill draft or post
+the Accounts Payable transaction straight away, and get their go-ahead.
 
 1. **`create_expense_upload(fileName, contentType, sizeBytes)`** registers the upload. Its
    result says where the file goes, in two forms; use exactly one. In Claude Code, with the
