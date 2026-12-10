@@ -11,8 +11,9 @@ holds only the plugin contents Anthropic's marketplace pulls in for review and s
 
 The plugin connects Claude to one remote MCP server, `https://my.fiskl.com/mcp`, run by Fiskl.
 You sign in with your Fiskl account and choose on the consent screen which scopes to
-grant; read scopes are ticked and write scopes are unticked by default. A tool works only
-when your Fiskl role and the granted scopes both allow it.
+grant. The first time you connect, the read scopes are ticked and the write scopes are
+not; a write scope starts ticked only if you granted it before or a tool has just asked
+for it. A tool works only when your Fiskl role and the granted scopes both allow it.
 
 **Read.** Clients, vendors, products, invoices, recurring invoices, quotes, credit notes,
 purchase orders, payments, ledger transactions and their attachments, fixed assets, the
@@ -42,8 +43,9 @@ or Direct Debit mandate, when the invoice offers that payment method. `record_pa
 payment or refund that happened elsewhere.
 
 **Delete.** `remove_transaction_attachment` detaches a file from a transaction; it comes
-back only by uploading it again. No tool deletes a client, vendor, product, invoice,
-payment or transaction.
+back only by uploading it again. No tool deletes a whole client, vendor, product,
+invoice, payment or transaction, but `update_invoice` and `update_transaction` drop any
+line you do not send back.
 
 **Upload files.** `create_expense_upload` and `attach_file_to_transaction` return a
 single-use link for sending a receipt, supplier bill or supporting document to Fiskl. An
@@ -59,7 +61,17 @@ Claude to get your agreement first and to describe the capability, not your data
 **Change access.** No tool creates users, changes roles or permissions, or manages API
 keys or connections.
 
-## Previews and confirmation
+## Keeping you in the loop
+
+Fiskl holds your financial records, so writes are meant to happen with you watching.
+These are the safeguards, and where each one stops:
+
+- **Write access is opt-in.** Each write scope is granted, or not, on the consent screen.
+- **Fiskl's own rules apply.** A tool call goes through the same permission checks,
+  validation and accounting lock dates as the Fiskl app.
+- **Claude asks before calling a tool,** according to your Claude permission settings.
+  Each tool declares whether it only reads or can change data.
+- **The skills ask for a preview and a yes** before a manual entry is created.
 
 Invoices, ledger transactions and fixed assets each have a preview tool that calculates
 the result without saving, and the skills tell Claude to show you that preview and get
@@ -73,8 +85,29 @@ asks before calling a tool depends on your Claude permission settings. Grant onl
 ## Privacy
 
 Whatever a tool returns from your Fiskl company is passed to Claude as part of your
-conversation. Fiskl's handling of your data is covered by the
+conversation. What Claude sends to a tool is stored by Fiskl as part of your company's
+records: the entries it creates, the files you upload, and the text of a feature request.
+Fiskl's handling of your data is covered by the
 [privacy policy](https://fiskl.com/privacy-policy).
+
+## Example prompts
+
+- "My gross margin dropped last quarter and I don't know why. Find the transactions
+  behind it."
+- "Check my books for last month: anything uncategorised, duplicated or missing tax?"
+- "Record a 42.50 card payment to Staples for office supplies on 3 December. Show me the
+  entry before you save it."
+
+## Troubleshooting
+
+- **"Missing required scope".** The connection was not granted the scope that tool needs.
+  Reconnect the Fiskl connector and tick the scope on the consent screen.
+- **A tool is missing after an update.** Disconnect and reconnect the connector so Claude
+  reloads the tool list.
+- **A write is refused.** The error names the field. A date inside a locked accounting
+  period, or a feature your Fiskl plan does not include, is refused here as it is in the
+  app.
+- **Anything else:** support@fiskl.com.
 
 See [help.fiskl.com](https://help.fiskl.com/integrations/public-api/connect-ai-assistant)
 for setup and usage.

@@ -1,6 +1,6 @@
 {
   "name": "fiskl",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "license": "SEE LICENSE IN LICENSE.txt",
   "description": "Ask your books why, then put them right. Connects Claude to your Fiskl accounting data and adds the domain expertise to investigate it — trace a wrong figure back to the transaction behind it, find bookkeeping mistakes nobody reported — and to record what is missing: expenses, income, transfers, supplier bills, receivables and fixed assets. It can also create and update records, email invoices and credit notes to your clients, record payments and refunds, resume recurring invoices and remove transaction attachments. Preview tools exist for invoices, transactions and fixed assets, but the server does not require a preview or a confirmation before a write, and a scanned receipt is recorded without one. The README lists what every tool can send, change or delete.",
   "author": {
