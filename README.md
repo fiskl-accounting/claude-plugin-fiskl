@@ -13,34 +13,43 @@ The plugin connects Claude to one remote MCP server, `https://my.fiskl.com/mcp`,
 You sign in with your Fiskl account and choose on the consent screen which scopes to
 grant. The first time you connect, the read scopes are ticked and the write scopes are
 not; a write scope starts ticked only if you granted it before or a tool has just asked
-for it. A tool works only when your Fiskl role and the granted scopes both allow it.
+for it. A tool works only when your Fiskl role and the granted scopes both allow it, with
+one exception: `request_fiskl_feature` needs no scope and works on any connection.
 
 **Read.** Clients, vendors, products, invoices, recurring invoices, quotes, credit notes,
-purchase orders, payments, ledger transactions and their attachments, fixed assets, the
-chart of accounts, taxes, stock, the audit trail, email delivery history and the
-financial reports (profit and loss, balance sheet, trial balance, cash flow, ratios,
-aging, general ledger, tax report).
+purchase orders, payments, prepayments, ledger transactions and their attachments, fixed
+assets, the chart of accounts, taxes and tax registrations, stock, the audit trail, email
+delivery history and the financial reports (profit and loss, balance sheet, trial
+balance, cash flow, ratios, aging, general ledger, tax report).
+`get_transaction_attachment_download_url` returns a link that downloads one attachment
+for five minutes without signing in; anyone who has the link in that time can use it.
 
 **Create and change.** With write scopes the tools create clients, vendors, products,
 invoices, draft credit notes, ledger transactions and fixed assets, and update clients,
 vendors, products, draft invoices and transactions. An update overwrites the values
 already stored; `update_invoice` and `update_transaction` replace every field and line.
 
-**Send email to your customers.** These tools send real email to people outside your
-company, and a sent email cannot be recalled:
+**Send email outside your company.** These tools send real email to people outside your
+company, and a sent email cannot be recalled. The recipient is not limited to the address
+stored for the client:
 
-- `send_invoice` emails the invoice to the client and marks it Sent.
+- `send_invoice` emails the invoice and marks it Sent. It goes to the client's primary
+  email unless another address is given; any address can be given, with CC and BCC
+  addresses on plans that include them, and a free-text message written by Claude.
 - `issue_credit_note` finalises a credit note, which posts it to your books and cannot
-  be edited afterwards, and emails it to the client when a recipient is given.
+  be edited afterwards. When a recipient address is given it also emails the credit note
+  to that address, with an optional free-text message.
 - `resume_recurring_invoice` restarts a paused recurring invoice. If invoice dates were
   missed while it was paused, those invoices are issued, and emailed to the client when
-  auto-send is on.
+  auto-send is on. One that is already past its due date also sends the client its
+  overdue reminders.
 
 **Take payment.** `resume_recurring_invoice` can lead to your client being charged: an
 invoice it issues that is already past its due date is charged to the client's saved card
 or Direct Debit mandate, when the invoice offers that payment method. `record_payment`,
-`mark_invoice_paid`, `apply_credit_note` and `refund_credit_note` record in your books a
-payment or refund that happened elsewhere.
+`mark_invoice_paid`, `apply_credit_note`, `refund_credit_note`, `record_prepayment`,
+`apply_prepayment` and `refund_prepayment` record in your books a payment, prepayment or
+refund that happened elsewhere; they do not move money.
 
 **Delete.** `remove_transaction_attachment` detaches a file from a transaction; it comes
 back only by uploading it again. No tool deletes a whole client, vendor, product,
@@ -67,17 +76,20 @@ Fiskl holds your financial records, so writes are meant to happen with you watch
 These are the safeguards, and where each one stops:
 
 - **Write access is opt-in.** Each write scope is granted, or not, on the consent screen.
+  `request_fiskl_feature` is outside this: it needs no scope.
 - **Fiskl's own rules apply.** A tool call goes through the same permission checks,
   validation and accounting lock dates as the Fiskl app.
-- **Claude asks before calling a tool,** according to your Claude permission settings.
-  Each tool declares whether it only reads or can change data.
-- **The skills ask for a preview and a yes** before a manual entry is created.
+- **Claude's permission prompts.** Whether Claude asks before calling a tool depends on
+  your Claude permission settings; a tool you have allowed without asking is called
+  without a prompt. Each tool declares whether it only reads or can change data.
+- **The skills tell Claude to show a preview and get a yes** before it creates a manual
+  entry. That is an instruction to Claude, not something the server checks.
 
 Invoices, ledger transactions and fixed assets each have a preview tool that calculates
 the result without saving, and the skills tell Claude to show you that preview and get
 your go-ahead before creating. The other writes (clients, vendors, products, payments,
-credit notes, receipt and bill scans, sending an invoice, resuming a recurring invoice,
-removing an attachment) have no preview. The skills and tool descriptions are
+prepayments, credit notes, receipt and bill scans, updates to an existing record, sending
+an invoice, resuming a recurring invoice, removing an attachment) have no preview. The skills and tool descriptions are
 instructions to Claude, not controls: the server does not require a preview or a
 confirmation before any write, so a create tool can be called without one. What Claude
 asks before calling a tool depends on your Claude permission settings. Grant only the scopes you want Claude to use.
@@ -86,7 +98,18 @@ asks before calling a tool depends on your Claude permission settings. Grant onl
 
 Whatever a tool returns from your Fiskl company is passed to Claude as part of your
 conversation. What Claude sends to a tool is stored by Fiskl as part of your company's
-records: the entries it creates, the files you upload, and the text of a feature request.
+records: the entries it creates and the files you upload.
+
+Some of it leaves your Fiskl company:
+
+- **Email.** An invoice or credit note, and any message Claude writes with it, is sent
+  to the recipient, CC and BCC addresses given to the tool, which can be addresses
+  outside your client list.
+- **Feature requests.** The text of a feature request goes to the Fiskl team, not into
+  your company's records. It is free-form, so it contains whatever Claude writes.
+- **Download links.** An attachment download link works for five minutes for anyone who
+  has it.
+
 Fiskl's handling of your data is covered by the
 [privacy policy](https://fiskl.com/privacy-policy).
 
