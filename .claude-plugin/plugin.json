@@ -1,6 +1,6 @@
 {
   "name": "fiskl",
-  "version": "0.4.7",
+  "version": "0.4.8",
   "license": "SEE LICENSE IN LICENSE.txt",
   "description": "Ask your books why, then put them right. Connects Claude to your Fiskl accounting data and adds the domain expertise to investigate it — trace a wrong figure back to the transaction behind it, find bookkeeping mistakes nobody reported — and to record what is missing. With the write scopes you grant, Claude can create and update records, email invoices and credit notes to any address it is given, record payments and refunds, resume recurring invoices and remove transaction attachments. It can also send Fiskl a feature request. The Fiskl server does not require a preview or a confirmation before a write.",
   "author": {
